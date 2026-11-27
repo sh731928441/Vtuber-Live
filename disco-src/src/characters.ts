@@ -246,11 +246,12 @@ class CharacterView {
     this.container.addChild(this.name);
 
     this.bubble = new Container();
+    //  NPC说话气泡
     this.bubbleText = new Text({
       text: "",
       style: {
         fontFamily: '"Microsoft YaHei UI", "PingFang SC", sans-serif',
-        fontSize: 14,
+        fontSize: 36,
         fontWeight: "600",
         fill: 0x292032,
         wordWrap: true,
