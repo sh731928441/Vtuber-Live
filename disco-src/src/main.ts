@@ -17,8 +17,12 @@ root.innerHTML = `
   <main class="disco-frame" id="disco-frame">
     <section class="stage-root" id="stage-root" aria-label="云蹦迪场景"></section>
     <div class="hud" id="hud">
-      <div class="hud-brand"><span>VTUBER-LIVE</span><b>DISCO</b></div>
-      <div class="audience-count"><i></i><span id="online-count">0</span> 人在舞池</div>
+      <div class="hud-brand">
+        <div class="command">输入下方弹幕和指令，可交互：</div>
+        <div class="command">创建角色：/disco 创建角色</div>
+        <div class="command">移动：/disco 移动 上 100 右 500</div>
+      </div>
+      <div class="audience-count"><i></i><span id="online-count">0</span> 人在线</div>
       <section class="debug-panel" id="debug-panel" aria-hidden="true">
         <div><span>镜头</span><b id="camera-mode">free</b></div>
         <div><span>中心</span><b id="camera-center">1920, 540</b></div>
