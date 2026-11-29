@@ -7,6 +7,13 @@ export interface CameraBounds {
   maxY: number;
 }
 
+export interface HorizontalCameraBounds {
+  minX: number;
+  maxX: number;
+  center: number;
+  halfRange: number;
+}
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
@@ -58,6 +65,36 @@ export function cameraBounds(
     maxX: world.width - halfWidth,
     minY: halfHeight,
     maxY: world.height - halfHeight,
+  };
+}
+
+export function danceFloorHorizontalBounds(
+  floor: DanceFloorConfig,
+  world: WorldConfig,
+  viewportWidth: number,
+  baseScale: number,
+  zoom: number,
+): HorizontalCameraBounds {
+  const safeZoom = Math.max(0.0001, zoom);
+  const visibleWidth = viewportWidth / (Math.max(0.0001, baseScale) * safeZoom);
+  const floorCenter = (floor.x[0] + floor.x[1]) / 2;
+  const floorMin = floor.x[0] + visibleWidth / 2;
+  const floorMax = floor.x[1] - visibleWidth / 2;
+  if (floorMin >= floorMax) {
+    return { minX: floorCenter, maxX: floorCenter, center: floorCenter, halfRange: 0 };
+  }
+  const worldHalfWidth = Math.min(world.width / 2, visibleWidth / 2);
+  const minX = Math.max(floorMin, worldHalfWidth);
+  const maxX = Math.min(floorMax, world.width - worldHalfWidth);
+  if (minX >= maxX) {
+    const center = clamp(floorCenter, minX, maxX);
+    return { minX, maxX, center, halfRange: 0 };
+  }
+  return {
+    minX,
+    maxX,
+    center: (minX + maxX) / 2,
+    halfRange: (maxX - minX) / 2,
   };
 }
 

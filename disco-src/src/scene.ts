@@ -91,6 +91,7 @@ export class DiscoScene {
     this.lights = new LightRig(this.world, this.config);
     this.camera = new CameraDirector(
       this.config.camera,
+      this.config.dance_floor,
       this.config.world,
       this.app.screen.width,
       this.app.screen.height,
@@ -108,7 +109,7 @@ export class DiscoScene {
     this.config = config;
     this.characters.setConfig(config);
     this.lights.setConfig(config);
-    this.camera.updateConfig(config.camera);
+    this.camera.updateConfig(config.camera, config.dance_floor);
     this.applyClampPlugins();
     const signature = JSON.stringify({
       resources: config.resources,
