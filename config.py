@@ -36,6 +36,19 @@ def _finite_number(value, default=0.0):
         return default
     return number if math.isfinite(number) else default
 
+
+def _positive_finite_number(value):
+    if isinstance(value, bool):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(number) or number <= 0:
+        return None
+    return number
+
+
 DEFAULTS = {
     "platform": "bilibili",
     "ui": {"native": True, "width": 1400, "height": 940},
@@ -239,6 +252,9 @@ DEFAULTS = {
         "character_ttl_minutes": 10,
         "bubble_max_chars": 50,
         "move_step": 20,
+        "random_move_enabled": True,
+        "random_move_min_seconds": 30,
+        "random_move_max_seconds": 90,
         "world": {"width": 3840, "height": 1080, "viewport_width": 1920, "viewport_height": 1080},
         "dance_floor": {
             "x": [140, 3700],
@@ -497,6 +513,11 @@ def normalize_disco(config_data):
     if isinstance(disco, dict):
         disco.pop("bands", None)
         disco["skins"] = normalize_disco_skins(disco.get("skins"))
+        move_min = _positive_finite_number(disco.get("random_move_min_seconds"))
+        move_max = _positive_finite_number(disco.get("random_move_max_seconds"))
+        if move_min is not None and move_max is not None and move_min > move_max:
+            disco["random_move_min_seconds"] = move_max
+            disco["random_move_max_seconds"] = move_min
         resources = disco.get("resources") if isinstance(disco.get("resources"), dict) else {}
         normalized_resources = {}
         for resource_id in DISCO_FIXED_RESOURCE_IDS:
@@ -528,6 +549,14 @@ def normalize_disco(config_data):
 def validate_disco(disco):
     if not isinstance(disco, dict):
         return "Disco 配置必须是对象"
+    move_min = _positive_finite_number(disco.get("random_move_min_seconds"))
+    if move_min is None:
+        return "自动随机移动最短间隔必须大于 0"
+    move_max = _positive_finite_number(disco.get("random_move_max_seconds"))
+    if move_max is None:
+        return "自动随机移动最长间隔必须大于 0"
+    if move_min > move_max:
+        return "自动随机移动最短间隔不能大于最长间隔"
     world = disco.get("world") if isinstance(disco.get("world"), dict) else {}
     world_width = _finite_number(world.get("width"), 3840)
     world_height = _finite_number(world.get("height"), 1080)

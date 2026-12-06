@@ -8,6 +8,9 @@ export const FALLBACK_CONFIG: DiscoConfig = {
   character_ttl_minutes: 10,
   bubble_max_chars: 50,
   move_step: 20,
+  random_move_enabled: true,
+  random_move_min_seconds: 30,
+  random_move_max_seconds: 90,
   world: { width: 3840, height: 1080, viewport_width: 1920, viewport_height: 1080 },
   dance_floor: {
     x: [140, 3700],

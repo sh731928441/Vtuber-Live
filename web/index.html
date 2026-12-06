@@ -600,10 +600,16 @@
     <h3>角色与舞池</h3>
     <div class="row">
       <label class="f">同屏角色上限<input type="number" min="1" max="1000" data-k="disco.max_characters"></label>
-      <label class="f">无互动销毁分钟<input type="number" min="1" step="1" data-k="disco.character_ttl_minutes"></label>
+      <label class="f">无互动销毁分钟<input type="number" min="0" step="1" data-k="disco.character_ttl_minutes"></label>
       <label class="f">气泡最大字数<input type="number" min="1" max="200" data-k="disco.bubble_max_chars"></label>
       <label class="f">默认移动距离<input type="number" min="1" data-k="disco.move_step"></label>
     </div>
+    <div class="row" style="margin-top:10px">
+      <label class="c"><input type="checkbox" data-k="disco.random_move_enabled">自动随机移动</label>
+      <label class="f">最短间隔（秒）<input type="number" min="0.1" step="1" data-k="disco.random_move_min_seconds"></label>
+      <label class="f">最长间隔（秒）<input type="number" min="0.1" step="1" data-k="disco.random_move_max_seconds"></label>
+    </div>
+    <p class="hint">自动随机移动默认开启，默认间隔 30–90 秒，每个角色独立计时；Disco 服务仍需单独启动。自动移动不会刷新角色的互动时间，也不会延长真实角色因无互动而销毁的时间。</p>
     <div class="row" style="margin-top:10px">
       <span class="btn b" id="discoNpcAdd">+ 添加 NPC</span>
       <span class="btn r" id="discoNpcDelete">删除最后一个 NPC</span>

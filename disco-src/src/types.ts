@@ -94,6 +94,9 @@ export interface DiscoConfig {
   character_ttl_minutes: number;
   bubble_max_chars: number;
   move_step: number;
+  random_move_enabled: boolean;
+  random_move_min_seconds: number;
+  random_move_max_seconds: number;
   world: WorldConfig;
   dance_floor: DanceFloorConfig;
   skins: SkinSpec[];

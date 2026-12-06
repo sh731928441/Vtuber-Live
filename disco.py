@@ -89,8 +89,10 @@ class DiscoCharacter:
     last_seen: float
     created_at: float
     role_type: str = "viewer"
+    direction: str = "left"
     bubble_text: str = ""
     bubble_expires_at: float = 0.0
+    next_random_move_at: float = 0.0
 
     def snapshot(self, now: float, wall_now: float | None = None) -> dict[str, Any]:
         bubble = None
@@ -111,6 +113,7 @@ class DiscoCharacter:
             "y": round(self.y, 2),
             "skinId": self.skin_id,
             "roleType": self.role_type,
+            "direction": "right" if self.direction == "right" else "left",
             "bubble": bubble,
         }
 
@@ -139,6 +142,7 @@ class DiscoManager:
         self.seq = 0
         self.rejected = 0
         self._enabled = bool((self._get_config() or {}).get("enabled", False))
+        self._random_move_state = self._current_random_move_state()
 
     @property
     def cfg(self) -> dict[str, Any]:
@@ -171,12 +175,43 @@ class DiscoManager:
             self._emit(message)
         return message
 
+    def _current_random_move_state(self, config: dict[str, Any] | None = None) -> tuple[bool, float, float]:
+        if config is None:
+            config = self._get_config() or {}
+        minimum = _finite_number(config.get("random_move_min_seconds"), 30)
+        maximum = _finite_number(config.get("random_move_max_seconds"), 90)
+        if minimum <= 0:
+            minimum = 30
+        if maximum <= 0:
+            maximum = 90
+        if minimum > maximum:
+            minimum, maximum = maximum, minimum
+        return bool(config.get("random_move_enabled", True)), minimum, maximum
+
+    def _schedule_random_move(self, character: DiscoCharacter, now: float | None = None) -> None:
+        enabled, minimum, maximum = self._current_random_move_state()
+        if not self.enabled or not enabled:
+            character.next_random_move_at = 0.0
+            return
+        base = self._clock() if now is None else now
+        character.next_random_move_at = base + self._rng.uniform(minimum, maximum)
+
+    def _reschedule_random_moves(self) -> None:
+        now = self._clock()
+        for character in self.characters.values():
+            self._schedule_random_move(character, now)
+
     def set_config(self, config: dict[str, Any]) -> dict[str, Any]:
         was_enabled = self._enabled
         is_enabled = bool(config.get("enabled", False))
+        previous_random_state = self._random_move_state
         self._enabled = is_enabled
         if was_enabled and not is_enabled:
             self.characters.clear()
+        next_random_state = self._current_random_move_state(config)
+        self._random_move_state = next_random_state
+        if is_enabled and next_random_state != previous_random_state:
+            self._reschedule_random_moves()
         self._log("info", f"Disco 配置已更新：{'启用' if is_enabled else '关闭'}")
         message = self._publish("config", enabled=is_enabled, config=config)
         if is_enabled:
@@ -275,6 +310,9 @@ class DiscoManager:
             return requested
         return str(self._rng.choice(ids))
 
+    def _choose_direction(self) -> str:
+        return str(self._rng.choice(("left", "right")))
+
     def _ensure_character(self, event: dict[str, Any], now: float) -> tuple[DiscoCharacter | None, bool, str]:
         identity = self.user_identity(event)
         if not identity:
@@ -308,7 +346,9 @@ class DiscoManager:
             skin_id=self._choose_skin(),
             last_seen=now,
             created_at=now,
+            direction=self._choose_direction(),
         )
+        self._schedule_random_move(character, now)
         self.characters[key] = character
         return character, True, key
 
@@ -321,6 +361,7 @@ class DiscoManager:
             name=character.name,
             skinId=character.skin_id,
             roleType=character.role_type,
+            direction=character.direction,
             x=round(character.x, 2),
             y=round(character.y, 2),
         )
@@ -358,7 +399,9 @@ class DiscoManager:
             last_seen=now,
             created_at=now,
             role_type="npc",
+            direction=self._choose_direction(),
         )
+        self._schedule_random_move(character, now)
         self.characters[key] = character
         return self._emit_create(character), None
 
@@ -394,6 +437,9 @@ class DiscoManager:
         now: float,
         dx: float,
         dy: float,
+        *,
+        mark_activity: bool = True,
+        reason: str | None = None,
     ) -> list[dict[str, Any]]:
         character.x += dx
         character.y += dy
@@ -401,14 +447,18 @@ class DiscoManager:
             character.x,
             character.y,
         )
-        character.last_seen = now
+        if mark_activity:
+            character.last_seen = now
         payload: dict[str, Any] = {
             "uid": character.key,
             "x": round(character.x, 2),
             "y": round(character.y, 2),
         }
+        if reason:
+            payload["reason"] = reason
         if dx:
-            payload["direction"] = "left" if dx < 0 else "right"
+            character.direction = "left" if dx < 0 else "right"
+        payload["direction"] = character.direction
         return [self._publish("move", **payload)]
 
     def _change_skin_for_character(
@@ -640,13 +690,32 @@ class DiscoManager:
             return []
         now = self._clock() if now is None else now
         ttl_seconds = max(0.0, _finite_number(self.cfg.get("character_ttl_minutes"), 10) * 60)
+        random_enabled, _, _ = self._current_random_move_state()
         messages: list[dict[str, Any]] = []
-        if ttl_seconds <= 0:
-            return messages
         for key, character in list(self.characters.items()):
-            if character.role_type == "npc":
-                continue
-            if now - character.last_seen >= ttl_seconds:
+            if character.role_type != "npc" and ttl_seconds > 0 and now - character.last_seen >= ttl_seconds:
                 del self.characters[key]
                 messages.append(self._publish("despawn", uid=key, reason="timeout"))
+                continue
+            if (
+                not random_enabled
+                or character.next_random_move_at <= 0
+                or now < character.next_random_move_at
+            ):
+                continue
+            floor = self._dance_floor()
+            if floor:
+                target_x = self._rng.uniform(*floor["x"])
+                target_y = self._rng.uniform(*floor["y"])
+                messages.extend(
+                    self._move_character_target(
+                        character,
+                        now,
+                        target_x - character.x,
+                        target_y - character.y,
+                        mark_activity=False,
+                        reason="random_move",
+                    )
+                )
+            self._schedule_random_move(character, now)
         return messages
