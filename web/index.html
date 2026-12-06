@@ -21,7 +21,7 @@
   <button data-tab="ai">AI 设置</button>
   <button data-tab="voice">语音设置</button>
   <button data-tab="l2d">Live2D 皮套</button>
-  <button data-tab="disco">Disco 舞台</button>
+  <button data-tab="iframe-section" data-url="/disco-console">Disco 舞台</button>
   <button data-tab="obs">OBS 字幕</button>
   <button data-tab="iframe-section" data-url="/slay-the-spire-2">杀戮尖塔2</button>
   <div class="spacer"></div>
@@ -581,123 +581,6 @@
   </div>
 </section>
 
-<!-- ========== Disco ========== -->
-<section id="disco">
-  <h2>Disco 舞台</h2>
-  <div class="card">
-    <div class="row">
-      <span class="btn p" id="discoPower">启动</span>
-      <span class="hint" id="discoServiceState">Disco 服务已暂停</span>
-      <label class="c"><input type="checkbox" data-k="disco.debug">显示调试信息与操作提示</label>
-      <span style="flex:1"></span>
-      <span class="btn b" id="discoOpen">打开 Disco 画面</span>
-    </div>
-    <p>在 OBS / 直播姬中添加 1920×1080 的 <b>浏览器源</b>，网址填：</p>
-    <div class="row"><input id="discoUrl" readonly><span class="btn" data-copy="#discoUrl">复制</span></div>
-    <p class="hint">启动后才会创建后端清理任务和浏览器渲染场景；暂停后停止 Disco 动画循环与角色更新，不影响 AI、语音和 Live2D。默认镜头居中并缓慢左右巡游，鼠标拖拽、滚轮缩放后，停止操作 8 秒会继续自动运镜。</p>
-  </div>
-  <div class="card">
-    <h3>角色与舞池</h3>
-    <div class="row">
-      <label class="f">同屏角色上限<input type="number" min="1" max="1000" data-k="disco.max_characters"></label>
-      <label class="f">无互动销毁分钟<input type="number" min="0" step="1" data-k="disco.character_ttl_minutes"></label>
-      <label class="f">气泡最大字数<input type="number" min="1" max="200" data-k="disco.bubble_max_chars"></label>
-      <label class="f">默认移动距离<input type="number" min="1" data-k="disco.move_step"></label>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <label class="c"><input type="checkbox" data-k="disco.random_move_enabled">自动随机移动</label>
-      <label class="f">最短间隔（秒）<input type="number" min="0.1" step="1" data-k="disco.random_move_min_seconds"></label>
-      <label class="f">最长间隔（秒）<input type="number" min="0.1" step="1" data-k="disco.random_move_max_seconds"></label>
-    </div>
-    <p class="hint">自动随机移动默认开启，默认间隔 30–90 秒，每个角色独立计时；Disco 服务仍需单独启动。自动移动不会刷新角色的互动时间，也不会延长真实角色因无互动而销毁的时间。</p>
-    <div class="row" style="margin-top:10px">
-      <span class="btn b" id="discoNpcAdd">+ 添加 NPC</span>
-      <span class="btn r" id="discoNpcDelete">删除最后一个 NPC</span>
-      <span class="hint" id="discoNpcHint">当前没有手动 NPC</span>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <label class="f">目标 UID<input id="discoDanmakuUid" placeholder="用户 UID 或 npc:runtime:1"></label>
-      <label class="f">模拟弹幕<input id="discoDanmakuText" placeholder="普通文本或 /disco 移动 左 20 上30"></label>
-      <span class="btn b" id="discoDanmakuSend" style="margin-top:18px">发送模拟弹幕</span>
-    </div>
-    <p class="hint">手动 NPC 名称按 npc1、npc2 递增；真实用户与 NPC 同名也使用不同内部身份。模拟弹幕只作用于目标 UID，支持普通文本、移动、切换角色和销毁角色；DJ 台镜头等全局指令请使用镜头控件。该入口不会进入 AI、TTS 或真实直播事件处理。</p>
-    <h3 style="margin-top:16px">统一舞区</h3>
-    <div class="row">
-      <label class="f">舞区最小 X<input type="number" data-k="disco.dance_floor.x.0"></label>
-      <label class="f">舞区最大 X<input type="number" data-k="disco.dance_floor.x.1"></label>
-      <label class="f">后侧最小 Y<input type="number" data-k="disco.dance_floor.y.0"></label>
-      <label class="f">前侧最大 Y<input type="number" data-k="disco.dance_floor.y.1"></label>
-    </div>
-    <div class="row">
-      <label class="f">后侧缩放<input type="number" min="0.01" step="0.01" data-k="disco.dance_floor.scale.0"></label>
-      <label class="f">前侧缩放<input type="number" min="0.01" step="0.01" data-k="disco.dance_floor.scale.1"></label>
-      <label class="f">后侧亮度<input type="number" min="0" max="1" step="0.01" data-k="disco.dance_floor.brightness.0"></label>
-      <label class="f">前侧亮度<input type="number" min="0" max="1" step="0.01" data-k="disco.dance_floor.brightness.1"></label>
-    </div>
-    <p class="hint">坐标是角色脚底位置。统一舞区支持前后穿梭，越靠前角色越大越亮；范围缩小时超界角色会立即夹回舞区。移动支持上下左右和斜向，例如 <code>/disco 移动 左 20 上30</code>、<code>/disco 移动 下 30 右 10</code>；上会减小 Y，下会增大 Y。</p>
-  </div>
-  <div class="card">
-    <h3>分层资源</h3>
-    <div id="discoFixedResources"></div>
-    <h3 style="margin-top:18px">动态物品</h3>
-    <div class="row">
-      <label class="f">新增物品路径<input id="discoItemPath" placeholder="assets/scene/speaker.png"></label>
-      <span class="btn b" id="discoItemAdd" style="margin-top:18px">+ 新增物品</span>
-    </div>
-    <div id="discoItems"></div>
-    <h3 style="margin-top:18px">角色皮肤</h3>
-    <div id="discoSkinList"></div>
-    <div class="row" style="margin-top:10px">
-      <label class="f">新增皮肤<select id="discoSkinPick"></select></label>
-      <span class="btn b" id="discoSkinAdd" style="margin-top:18px">+ 新增皮肤</span>
-      <span class="btn" id="discoSkinRefresh" style="margin-top:18px">刷新资源列表</span>
-    </div>
-    <p class="hint">动态物品始终位于观众后方；列表顶部为最高物品层级，可使用上移、下移调整。舞区角色位于 DJ 台和动态物品前方，DJ 台仍在前景柔光下方。</p>
-    <p class="hint">路径相对于本机服务，例如 <code>assets/scene/speaker.png</code> 会规范为 <code>/disco/assets/scene/speaker.png</code>。图片需放入 <code>disco-src/public/assets/</code> 并重新构建。</p>
-    <p class="hint">默认皮肤固定使用 <code>/disco/assets/role/default.png</code>，不能从列表删除；需要更换时直接替换该文件。其他角色图片放在 <code>disco-src/public/assets/role/</code>，构建后可在这里新增。</p>
-  </div>
-  <div class="card">
-    <h3>柔光</h3>
-    <div class="row">
-      <label class="f">顶部 Y<input type="number" step="1" data-k="disco.lights.top_y"></label>
-      <label class="f">光源数量 <b data-show="disco.lights.count"></b><input type="range" min="3" max="10" step="1" data-k="disco.lights.count"></label>
-      <label class="f">光束长度<input type="number" min="400" max="1600" step="10" data-k="disco.lights.beam_length"></label>
-      <label class="f">基础亮度 <b data-show="disco.lights.base_alpha"></b><input type="range" min="0.1" max="0.7" step="0.01" data-k="disco.lights.base_alpha"></label>
-      <label class="f">呼吸幅度 <b data-show="disco.lights.breath"></b><input type="range" min="0" max="0.3" step="0.01" data-k="disco.lights.breath"></label>
-      <label class="f">旋转角度 <b data-show="disco.lights.sway_angle"></b><input type="range" min="0" max="90" step="1" data-k="disco.lights.sway_angle"></label>
-      <label class="f">观众区柔光 <b data-show="disco.lights.front_alpha"></b><input type="range" min="0" max="0.3" step="0.01" data-k="disco.lights.front_alpha"></label>
-    </div>
-    <div class="row">
-      <label class="c"><input type="checkbox" data-k="disco.lights.sway_enabled">左右摇摆</label>
-      <label class="f">摇摆速度 <b data-show="disco.lights.sway_speed"></b><input type="range" min="0.2" max="5" step="0.1" data-k="disco.lights.sway_speed"></label>
-      <label class="c"><input type="checkbox" data-k="disco.lights.random_colors">循环变色</label>
-      <label class="f">每段渐变秒数 <b data-show="disco.lights.color_interval_seconds"></b><input type="range" min="0.5" max="5" step="0.5" data-k="disco.lights.color_interval_seconds"></label>
-    </div>
-    <div class="row">
-      <label class="f">颜色（每行一个）<textarea data-k="disco.lights.colors" data-list="1" style="min-height:84px"></textarea></label>
-    </div>
-  </div>
-  <div class="card">
-    <h3>镜头</h3>
-    <div class="row">
-      <label class="c"><input type="checkbox" data-k="disco.camera.free_pan_enabled">开启自由运镜</label>
-      <span style="flex:1"></span>
-    </div>
-    <div class="row">
-      <label class="f">自由运镜单程秒数<input type="number" min="5" step="1" data-k="disco.camera.free_pan_seconds"></label>
-      <label class="f">手动后恢复秒数<input type="number" min="1" step="1" data-k="disco.camera.manual_resume_seconds"></label>
-      <label class="f">礼物镜头合并毫秒<input type="number" min="0" step="500" data-k="disco.camera.gift_coalesce_ms"></label>
-      <label class="f">礼物最低价值<input type="number" min="0" step="0.1" data-k="disco.camera.gift_min_value"></label>
-    </div>
-    <div class="row">
-      <label class="f">角色特写缩放<input type="number" min="1" max="2" step="0.05" data-k="disco.camera.character_shot.zoom"></label>
-      <label class="f">角色特写停留毫秒<input type="number" min="500" step="500" data-k="disco.camera.character_shot.hold_ms"></label>
-      <label class="f">DJ 镜头缩放<input type="number" min="1" max="2" step="0.05" data-k="disco.camera.dj_shot.zoom"></label>
-      <label class="f">DJ 镜头停留毫秒<input type="number" min="500" step="500" data-k="disco.camera.dj_shot.hold_ms"></label>
-    </div>
-  </div>
-</section>
-
 <!-- ========== Live2D ========== -->
 <section id="l2d">
   <h2>Live2D 皮套</h2>
@@ -818,8 +701,6 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 let CFG = {};
 let CLI_PRESETS = {};
-let DISCO_NPCS = [];
-let discoSkinScaleTimer = null;
 const parseArgs = s => s.split('\n').map(x => x.trim()).filter(x => x !== '').map(x => x === '""' ? '' : x);
 const api = (url, body) => fetch(url, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json', 'X-BVB': '1'}, body: JSON.stringify(body)}).then(r => r.json());
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
@@ -872,275 +753,8 @@ function setPatch(path, val) {
   });
   return patch;
 }
-const DISCO_DEFAULT_SKIN = '/disco/assets/role/default.png';
-let DISCO_SKIN_FILES = [];
-function discoSkins() {
-  const raw = Array.isArray(CFG.disco?.skins) ? CFG.disco.skins : [];
-  const seen = new Set(['default']);
-  const defaultItem = raw.find(item => item?.id === 'default' || item?.path === DISCO_DEFAULT_SKIN);
-  const defaultScale = Number(defaultItem?.scale);
-  const skins = [{id: 'default', path: DISCO_DEFAULT_SKIN, scale: Number.isFinite(defaultScale) && defaultScale > 0 ? defaultScale : 1}];
-  for (const item of raw) {
-    if (!item || !item.path || item.id === 'default' || item.path === DISCO_DEFAULT_SKIN) continue;
-    let id = String(item.id || item.path.split('/').pop().replace(/\.[^.]+$/, '') || 'skin')
-      .replace(/[^0-9A-Za-z_-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'skin';
-    if (id === 'default') id = 'skin';
-    const base = id;
-    let n = 2;
-    while (seen.has(id)) id = `${base}-${n++}`;
-    seen.add(id);
-    const scale = Number(item.scale);
-    skins.push({id, path: String(item.path), scale: Number.isFinite(scale) && scale > 0 ? scale : 1});
-  }
-  return skins;
-}
-function renderDiscoSkins() {
-  const skins = discoSkins();
-  $('#discoSkinList').innerHTML = skins.map((skin, i) => `
-    <div class="disco-skin-row">
-      <img class="disco-skin-thumb" src="${esc(skin.path)}" alt="" onerror="this.style.visibility='hidden'">
-      <span class="disco-skin-info">
-        <b>${skin.id === 'default' ? '默认皮肤' : esc(skin.id)}</b>
-        <code>${esc(skin.path)}</code>
-        <span class="hint">${skin.id === 'default' ? '固定入口，不可从列表删除；替换 default.png 即可换图' : '用户创建角色时随机选用'}</span>
-      </span>
-      <label class="f" style="max-width:110px">基础缩放<input type="number" min="0.1" max="5" step="0.05" value="${skin.scale}" data-skin-scale="${i}"></label>
-      ${skin.id === 'default'
-        ? '<span class="tag warn">不可删除</span>'
-        : `<span class="btn sm r" data-skin-delete="${i}">删除</span>`}
-    </div>`).join('');
-  const used = new Set(skins.map(skin => skin.path));
-  const available = DISCO_SKIN_FILES.filter(file => !used.has(file.path));
-  $('#discoSkinPick').innerHTML = available.length
-    ? '<option value="">选择 disco-src/public/assets/role 中的图片</option>' +
-      available.map(file => `<option value="${esc(file.path)}">${esc(file.name)}</option>`).join('')
-    : '<option value="">没有可新增的角色图片</option>';
-  $('#discoSkinAdd').setAttribute('aria-disabled', available.length ? 'false' : 'true');
-}
-async function loadDiscoSkinFiles() {
-  try {
-    const result = await api('/api/disco/skins');
-    DISCO_SKIN_FILES = Array.isArray(result.files) ? result.files : [];
-  } catch (_) {
-    DISCO_SKIN_FILES = [];
-  }
-  renderDiscoSkins();
-}
-async function updateDiscoSkinScale(index, value, rerender = true) {
-  const skins = discoSkins();
-  if (!skins[index]) return;
-  let scale = Number(value);
-  if (!Number.isFinite(scale) || scale <= 0) scale = 1;
-  scale = Math.min(5, Math.max(0.1, scale));
-  skins[index].scale = scale;
-  try {
-    await saveNow({disco: {skins}}, '皮肤基础缩放已保存');
-    if (rerender) renderDiscoSkins();
-  } catch (_) {}
-}
-function renderDiscoPower(running) {
-  const button = $('#discoPower');
-  const status = $('#discoServiceState');
-  button.textContent = running ? '暂停' : '启动';
-  button.dataset.running = running ? '1' : '0';
-  button.classList.toggle('p', !running);
-  button.classList.toggle('r', running);
-  status.textContent = running ? 'Disco 服务运行中' : 'Disco 服务已暂停';
-  status.style.color = running ? 'var(--green)' : '';
-  if (!running) DISCO_NPCS = [];
-  renderDiscoNpcStatus(running);
-}
-function npcSerial(uid) {
-  const value = Number(String(uid || '').split(':').pop());
-  return Number.isFinite(value) ? value : 0;
-}
-function setDiscoNpcs(npcs) {
-  DISCO_NPCS = (Array.isArray(npcs) ? npcs : [])
-    .filter(npc => npc?.roleType === 'npc')
-    .sort((a, b) => npcSerial(a.uid) - npcSerial(b.uid));
-  const uidInput = $('#discoDanmakuUid');
-  if (uidInput && !uidInput.value.trim() && DISCO_NPCS.length) {
-    uidInput.value = DISCO_NPCS[DISCO_NPCS.length - 1].uid;
-  }
-  renderDiscoNpcStatus(Boolean(CFG._disco_running));
-}
-function renderDiscoNpcStatus(running) {
-  const hint = $('#discoNpcHint');
-  if (hint) {
-    hint.textContent = DISCO_NPCS.length
-      ? `共 ${DISCO_NPCS.length} 个手动 NPC，最后：${DISCO_NPCS[DISCO_NPCS.length - 1].name} · ${DISCO_NPCS[DISCO_NPCS.length - 1].uid}`
-      : '当前没有手动 NPC';
-  }
-  renderDiscoNpcControls(running);
-}
-function renderDiscoNpcControls(running) {
-  for (const id of ['discoNpcAdd', 'discoNpcDelete', 'discoDanmakuSend']) {
-    const button = $(`#${id}`);
-    if (!button) continue;
-    const allowed = running && (id !== 'discoNpcDelete' || DISCO_NPCS.length > 0);
-    button.style.opacity = allowed ? '' : '0.55';
-    button.setAttribute('aria-disabled', allowed ? 'false' : 'true');
-  }
-}
-async function loadDiscoNpcs() {
-  try {
-    const result = await api('/api/disco/npcs');
-    setDiscoNpcs(result.npcs);
-  } catch (_) {
-    setDiscoNpcs([]);
-  }
-}
-async function addDiscoNpc() {
-  if (!CFG._disco_running) return toast('Disco 服务未运行');
-  const button = $('#discoNpcAdd');
-  button.style.opacity = '0.55';
-  try {
-    const result = await api('/api/disco/npcs/add', {});
-    if (!result.ok) return toast(result.error || '添加 NPC 失败');
-    setDiscoNpcs(result.npcs);
-    toast(`已添加 ${result.message?.name || 'NPC'}`);
-  } catch (error) {
-    toast(`添加 NPC 失败：${error.message || error}`);
-  } finally {
-    renderDiscoNpcControls(Boolean(CFG._disco_running));
-  }
-}
-async function deleteDiscoNpc() {
-  if (!CFG._disco_running) return toast('Disco 服务未运行');
-  const npc = DISCO_NPCS[DISCO_NPCS.length - 1];
-  if (!npc) return toast('当前没有手动 NPC');
-  try {
-    const result = await api('/api/disco/npcs/delete', {uid: npc.uid});
-    if (!result.ok) return toast(result.error || '删除 NPC 失败');
-    setDiscoNpcs(result.npcs);
-    toast(`已删除 ${npc.name}`);
-  } catch (error) {
-    toast(`删除 NPC 失败：${error.message || error}`);
-  }
-}
-async function sendDiscoDanmaku() {
-  if (!CFG._disco_running) return toast('Disco 服务未运行');
-  const uid = $('#discoDanmakuUid').value.trim();
-  const text = $('#discoDanmakuText').value.trim();
-  if (!uid) return toast('请输入目标 UID');
-  if (!text) return toast('请输入模拟弹幕');
-  const button = $('#discoDanmakuSend');
-  button.style.opacity = '0.55';
-  try {
-    const result = await api('/api/disco/danmaku', {uid, text});
-    if (!result.ok) return toast(result.error || '发送模拟弹幕失败');
-    if (result.silent) return;
-    $('#discoDanmakuText').value = '';
-    toast(`已向 ${uid} 发送模拟弹幕`);
-  } catch (error) {
-    toast(`发送模拟弹幕失败：${error.message || error}`);
-  } finally {
-    renderDiscoNpcControls(Boolean(CFG._disco_running));
-  }
-}
-$('#discoNpcAdd').onclick = () => void addDiscoNpc();
-$('#discoNpcDelete').onclick = () => void deleteDiscoNpc();
-$('#discoDanmakuSend').onclick = () => void sendDiscoDanmaku();
-const DISCO_FIXED_RESOURCES = [
-  {id: 'ceilingWall', label: '远景墙'},
-  {id: 'djBooth', label: '中央 DJ 台'},
-];
-function normalizeDiscoAssetPath(value) {
-  let path = String(value || '').trim().replace(/\\/g, '/');
-  if (!path || /^[a-z][a-z0-9+.-]*:/i.test(path) || path.startsWith('//')) return '';
-  if (path.startsWith('/disco/assets/')) {}
-  else if (path.startsWith('/assets/')) path = '/disco' + path;
-  else if (path.startsWith('assets/')) path = '/disco/' + path;
-  else if (path.startsWith('/')) return '';
-  else if (path.startsWith('scene/')) path = '/disco/assets/' + path;
-  else path = '/disco/assets/' + path.replace(/^\.\/+/, '');
-  if (path.split('/').some(part => part === '..' || part === '.')) return '';
-  return path;
-}
-function renderDiscoFixedResources() {
-  $('#discoFixedResources').innerHTML = DISCO_FIXED_RESOURCES.map(({id, label}) => {
-    const base = `disco.resources.${id}`;
-    return `
-      <div class="card" style="margin:0 0 12px;padding:14px;background:rgba(255,255,255,.025)">
-        <h3>${label}</h3>
-        <div class="row">
-          <label class="f">图片路径<input data-k="${base}.path" data-disco-path-group="${base}" placeholder="assets/scene/item.png"></label>
-          <label class="f">X<input type="number" step="1" data-k="${base}.x"></label>
-          <label class="f">Y<input type="number" step="1" data-k="${base}.y"></label>
-        </div>
-        <div class="row">
-          <label class="f">宽度(px)<input type="number" min="1" step="1" data-k="${base}.width" data-disco-aspect-group="${base}" data-disco-aspect-dim="width"></label>
-          <label class="f">高度(px)<input type="number" min="1" step="1" data-k="${base}.height" data-disco-aspect-group="${base}" data-disco-aspect-dim="height"></label>
-          <label class="c" style="margin-top:18px"><input type="checkbox" data-k="${base}.lock_aspect">锁定宽高比例</label>
-        </div>
-      </div>`;
-  }).join('');
-}
-function renderDiscoItems() {
-  const items = Array.isArray(CFG.disco?.items) ? CFG.disco.items : [];
-  if (!items.length) {
-    $('#discoItems').innerHTML = '<p class="hint">还没有动态物品。新增物品会显示在列表顶部，并获得最高的物品层级。</p>';
-    return;
-  }
-  $('#discoItems').innerHTML = items.map((item, index) => ({item, index})).reverse().map(({item, index}) => `
-    <div class="disco-scene-item">
-      <div class="disco-scene-item-head">
-        <b>${esc(item.id)}</b>
-        <span class="hint">列表越靠上，物品层级越高</span>
-        <span style="flex:1"></span>
-        <span class="btn sm" data-disco-item-up="${index}" ${index === items.length - 1 ? 'style="opacity:.35;pointer-events:none"' : ''}>上移</span>
-        <span class="btn sm" data-disco-item-down="${index}" ${index === 0 ? 'style="opacity:.35;pointer-events:none"' : ''}>下移</span>
-        <span class="btn sm r" data-disco-item-delete="${index}">删除</span>
-      </div>
-      <div class="row">
-        <label class="f">图片路径<input data-disco-item-index="${index}" data-disco-item-field="path" value="${esc(item.path)}" placeholder="assets/scene/item.png"></label>
-        <label class="f">X<input type="number" step="1" data-disco-item-index="${index}" data-disco-item-field="x" value="${Number(item.x)}"></label>
-        <label class="f">Y<input type="number" step="1" data-disco-item-index="${index}" data-disco-item-field="y" value="${Number(item.y)}"></label>
-        <label class="f">宽度(px)<input type="number" min="1" step="1" data-disco-item-index="${index}" data-disco-item-field="width" value="${Number(item.width)}"></label>
-        <label class="f">高度(px)<input type="number" min="1" step="1" data-disco-item-index="${index}" data-disco-item-field="height" value="${Number(item.height)}"></label>
-        <label class="c" style="margin-top:18px"><input type="checkbox" data-disco-item-index="${index}" data-disco-item-field="lock_aspect" ${item.lock_aspect !== false ? 'checked' : ''}>锁定比例</label>
-        <label class="c" style="margin-top:18px"><input type="checkbox" data-disco-item-index="${index}" data-disco-item-field="flip_x" ${item.flip_x ? 'checked' : ''}>水平翻转</label>
-      </div>
-    </div>`).join('');
-}
-function loadImageDimensions(path) {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve({width: image.naturalWidth, height: image.naturalHeight});
-    image.onerror = () => reject(new Error('图片无法加载'));
-    image.src = path;
-  });
-}
-async function syncResourceAspectFromPath(input) {
-  const group = input.dataset.discoPathGroup;
-  if (!group || !getPath(CFG, `${group}.lock_aspect`)) return;
-  const path = normalizeDiscoAssetPath(input.value);
-  if (!path) return;
-  try {
-    const size = await loadImageDimensions(path);
-    if (!size.width || !size.height) return;
-    const width = Math.max(1, Number(getPath(CFG, `${group}.width`)) || 300);
-    const height = Math.max(1, Math.round(width * size.height / size.width));
-    const patch = {};
-    deepMerge(patch, setPatch(`${group}.path`, path));
-    deepMerge(patch, setPatch(`${group}.height`, height));
-    deepMerge(CFG, patch);
-    deepMerge(pending, patch);
-    const widthEl = $(`[data-k="${group}.width"]`);
-    const heightEl = $(`[data-k="${group}.height"]`);
-    const pathEl = $(`[data-k="${group}.path"]`);
-    if (widthEl) widthEl.value = width;
-    if (heightEl) heightEl.value = height;
-    if (pathEl) pathEl.value = path;
-    queueConfigSave();
-  } catch (_) {
-    toast('图片暂时无法加载，已保留路径但宽高比例未更新');
-  }
-}
 function fillForm() {
   if (!CFG || !CFG.ai) return; // 配置还没加载完（loadWeights / loadDevices 可能先回来）
-  renderDiscoFixedResources();
-  renderDiscoItems();
   $$('[data-k]').forEach(el => {
     const v = getPath(CFG, el.dataset.k);
     if (el.type === 'checkbox') el.checked = !!v;
@@ -1165,8 +779,6 @@ function fillForm() {
   $('#dyBrowserBox').style.display = dyMode === 'browser' ? '' : 'none';
   $('#dyRelayBox').style.display = dyMode === 'relay' ? '' : 'none';
   $('#dyExe').placeholder = CFG._browser_default || '留空自动查找 Edge / Chrome';
-  renderDiscoPower(Boolean(CFG._disco_running ?? CFG.disco?.enabled));
-  renderDiscoSkins();
   sessionPlanText();
 }
 let saveTimer = null, pending = {};
@@ -1207,21 +819,6 @@ function onField(el) {
   } else {
     p = setPatch(el.dataset.k, v);
   }
-  const aspectGroup = el.dataset.discoAspectGroup;
-  const aspectDim = el.dataset.discoAspectDim;
-  if (aspectGroup && aspectDim && getPath(CFG, `${aspectGroup}.lock_aspect`)) {
-    const widthPath = `${aspectGroup}.width`;
-    const heightPath = `${aspectGroup}.height`;
-    const width = Number(getPath(CFG, widthPath)) || 1;
-    const height = Number(getPath(CFG, heightPath)) || 1;
-    const paired = aspectDim === 'width'
-      ? setPatch(heightPath, Math.max(1, Math.round(Number(v) * height / width)))
-      : setPatch(widthPath, Math.max(1, Math.round(Number(v) * width / height)));
-    deepMerge(p, paired);
-    const pairedPath = aspectDim === 'width' ? heightPath : widthPath;
-    const pairedEl = $(`[data-k="${pairedPath}"]`);
-    if (pairedEl) pairedEl.value = getPath(paired, pairedPath);
-  }
   deepMerge(CFG, p); deepMerge(pending, p);
   $$(`[data-show="${el.dataset.k}"]`).forEach(x => x.textContent = v);
   if (el.dataset.k === 'stats.token_label') $('#s_token_label').textContent = v || '本场已用 Token';
@@ -1231,150 +828,12 @@ function onField(el) {
 }
 document.addEventListener('change', e => {
   const el = e.target;
-  if (el.dataset?.skinScale !== undefined) {
-    if (discoSkinScaleTimer) {
-      clearTimeout(discoSkinScaleTimer);
-      discoSkinScaleTimer = null;
-    }
-    void updateDiscoSkinScale(Number(el.dataset.skinScale), el.value);
-    return;
-  }
-  if (el.dataset?.discoItemField) { void updateDiscoItemField(el).catch(() => {}); return; }
-  if (el.dataset?.k) {
-    onField(el);
-    if (el.dataset.discoPathGroup) void syncResourceAspectFromPath(el);
-  }
+  if (el.dataset?.k) onField(el);
 });
 document.addEventListener('input', e => {
   if (e.target.dataset?.k === 'stats.token_label') $('#s_token_label').textContent = e.target.value || '本场已用 Token';
   if (e.target.dataset?.k && e.target.type === 'range') onField(e.target);
-  if (e.target.dataset?.skinScale !== undefined) {
-    if (discoSkinScaleTimer) clearTimeout(discoSkinScaleTimer);
-    const index = Number(e.target.dataset.skinScale);
-    const value = e.target.value;
-    discoSkinScaleTimer = setTimeout(() => {
-      discoSkinScaleTimer = null;
-      void updateDiscoSkinScale(index, value, false);
-    }, 400);
-  }
 });
-function discoItems() {
-  return Array.isArray(CFG.disco?.items) ? CFG.disco.items.map(item => ({...item})) : [];
-}
-function nextDiscoItemId(path, items) {
-  const stem = path.split('/').pop().replace(/\.[^.]+$/, '');
-  let base = stem.replace(/[^0-9A-Za-z_-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'item';
-  const used = new Set(items.map(item => item.id));
-  let id = base;
-  let suffix = 2;
-  while (used.has(id)) id = `${base}-${suffix++}`;
-  return id;
-}
-async function updateDiscoItemField(input) {
-  const index = Number(input.dataset.discoItemIndex);
-  const field = input.dataset.discoItemField;
-  const items = discoItems();
-  const item = items[index];
-  if (!item || !field) return;
-  let value;
-  if (input.type === 'checkbox') value = input.checked;
-  else if (['x', 'y', 'width', 'height'].includes(field)) value = Number(input.value);
-  else value = input.value;
-
-  if (field === 'path') {
-    value = normalizeDiscoAssetPath(value);
-    if (!value) {
-      input.value = item.path;
-      return toast('请输入有效的本地图片路径');
-    }
-    input.value = value;
-  }
-  if (['width', 'height'].includes(field) && item.lock_aspect !== false) {
-    const width = Number(item.width) || 1;
-    const height = Number(item.height) || 1;
-    if (field === 'width') {
-      item.height = Math.max(1, Math.round(value * height / width));
-      const paired = $(`[data-disco-item-index="${index}"][data-disco-item-field="height"]`);
-      if (paired) paired.value = item.height;
-    } else {
-      item.width = Math.max(1, Math.round(value * width / height));
-      const paired = $(`[data-disco-item-index="${index}"][data-disco-item-field="width"]`);
-      if (paired) paired.value = item.width;
-    }
-  }
-  item[field] = value;
-  if (field === 'path' && item.lock_aspect !== false) {
-    try {
-      const size = await loadImageDimensions(value);
-      if (size.width > 0 && size.height > 0) {
-        item.height = Math.max(1, Math.round(Number(item.width || 300) * size.height / size.width));
-        const paired = $(`[data-disco-item-index="${index}"][data-disco-item-field="height"]`);
-        if (paired) paired.value = item.height;
-      }
-    } catch (_) {
-      toast('物品图片暂时无法加载，已保留路径');
-    }
-  }
-  items[index] = item;
-  await saveNow({disco: {items}}, '物品配置已保存');
-}
-async function addDiscoItem() {
-  const input = $('#discoItemPath');
-  const path = normalizeDiscoAssetPath(input.value);
-  if (!path) return toast('请输入有效的本地图片路径');
-  const items = discoItems();
-  if (items.length >= 50) return toast('动态物品最多 50 个');
-  let width = 300;
-  let height = 300;
-  try {
-    const size = await loadImageDimensions(path);
-    if (size.width > 0 && size.height > 0) {
-      const scale = Math.min(1, 320 / size.width, 320 / size.height);
-      width = Math.max(1, Math.round(size.width * scale));
-      height = Math.max(1, Math.round(size.height * scale));
-    }
-  } catch (_) {
-    toast('图片暂时无法加载，已使用默认 300×300，构建后可重新调整');
-  }
-  const id = nextDiscoItemId(path, items);
-  items.push({
-    id,
-    path,
-    x: 1920,
-    y: 540,
-    width,
-    height,
-    lock_aspect: true,
-    flip_x: false,
-    scale_x: 1,
-    scale_y: 1,
-    origin_x: 0.5,
-    origin_y: 0.5,
-    opacity: 1,
-    tint: '#ffffff',
-    visible: true,
-  });
-  try {
-    await saveNow({disco: {items}}, '动态物品已新增');
-    input.value = '';
-    renderDiscoItems();
-  } catch (_) {}
-}
-async function moveDiscoItem(index, direction) {
-  const items = discoItems();
-  const target = index + direction;
-  if (!items[index] || target < 0 || target >= items.length) return;
-  [items[index], items[target]] = [items[target], items[index]];
-  await saveNow({disco: {items}}, direction > 0 ? '物品层级已上移' : '物品层级已下移');
-  renderDiscoItems();
-}
-async function deleteDiscoItem(index) {
-  const items = discoItems();
-  if (!items[index]) return;
-  items.splice(index, 1);
-  await saveNow({disco: {items}}, '动态物品已删除');
-  renderDiscoItems();
-}
 
 const fmtWeight = x => /^[A-Za-z]:[\\/]|^\//.test(x)
   ? '[外部] ' + x.split(/[\\/]/).pop()
@@ -1437,38 +896,6 @@ function handle(m) {
     case 'speak_end': $('#nowSpeaking').innerHTML = '<span class="dim">当前没有在说话</span>'; replyEls[m.id]?.classList.remove('speaking'); break;
     case 'songs': renderSongs(m); break;
     case 'game': renderGame(m); break;
-    case 'disco':
-      if (m.action === 'snapshot' || m.action === 'config') {
-        const running = Boolean(m.enabled);
-        if (m.action === 'snapshot') {
-          setDiscoNpcs(m.characters);
-        }
-        if (!running) DISCO_NPCS = [];
-        CFG.disco = CFG.disco || {};
-        CFG.disco.enabled = running;
-        CFG._disco_running = running;
-        renderDiscoPower(running);
-        if (m.action === 'config' && running) void loadDiscoNpcs();
-      } else if (m.action === 'create' && m.roleType === 'npc') {
-        const index = DISCO_NPCS.findIndex(npc => npc.uid === m.uid);
-        const npc = {
-          uid: m.uid,
-          platform: m.platform,
-          sourceUid: m.sourceUid,
-          name: m.name,
-          roleType: 'npc',
-          x: m.x,
-          y: m.y,
-          skinId: m.skinId,
-          bubble: null,
-        };
-        if (index >= 0) DISCO_NPCS[index] = npc;
-        else DISCO_NPCS.push(npc);
-        setDiscoNpcs(DISCO_NPCS);
-      } else if (m.action === 'despawn' && m.uid) {
-        setDiscoNpcs(DISCO_NPCS.filter(npc => npc.uid !== m.uid));
-      }
-      break;
   }
 }
 // ---------- 本场统计（Token / 时长 / 礼物） ----------
@@ -1794,66 +1221,6 @@ $('#fixedAdd').onclick = () => saveNow({fixed_replies: [...collectFixed(), {enab
 $('#l2dUrl').value = `${location.origin}/live2d`;
 $('#l2dPreview').onclick = () => window.open('/live2d?bg=303848', 'l2dprev', 'width=900,height=900');
 $('#l2dBubbleBtn').onclick = () => api('/api/l2d/test', {text: $('#l2dBubbleTest').value});
-$('#discoUrl').value = `${location.origin}/disco`;
-$('#discoOpen').onclick = () => window.open('/disco', 'discoprev', 'width=1280,height=720');
-$('#discoPower').onclick = async () => {
-  const button = $('#discoPower');
-  if (button.dataset.busy === '1') return;
-  button.dataset.busy = '1';
-  const running = button.dataset.running === '1';
-  button.textContent = '处理中…';
-  try {
-    clearTimeout(saveTimer);
-    if (Object.keys(pending).length) {
-      const changes = pending;
-      pending = {};
-      await api('/api/config', changes);
-    }
-    const result = await api('/api/config', {disco: {enabled: !running}});
-    if (!result.ok) throw new Error(result.error || '切换 Disco 服务失败');
-    CFG.disco.enabled = Boolean(result.disco_running);
-    CFG._disco_running = Boolean(result.disco_running);
-    renderDiscoPower(result.disco_running);
-    toast(result.disco_running ? 'Disco 服务已启动' : 'Disco 服务已暂停');
-  } catch (error) {
-    button.textContent = running ? '暂停' : '启动';
-    toast(`切换失败：${error.message || error}`);
-  } finally {
-    delete button.dataset.busy;
-  }
-};
-$('#discoItemAdd').onclick = () => addDiscoItem();
-$('#discoItems').onclick = e => {
-  const data = e.target.dataset || {};
-  if (data.discoItemUp !== undefined) return void moveDiscoItem(Number(data.discoItemUp), 1).catch(() => {});
-  if (data.discoItemDown !== undefined) return void moveDiscoItem(Number(data.discoItemDown), -1).catch(() => {});
-  if (data.discoItemDelete !== undefined) return void deleteDiscoItem(Number(data.discoItemDelete)).catch(() => {});
-};
-$('#discoSkinAdd').onclick = async () => {
-  const path = $('#discoSkinPick').value;
-  if (!path) return toast('请先选择一张角色图片');
-  const skins = discoSkins();
-  if (skins.some(skin => skin.path === path)) return toast('这张角色图片已经在列表中');
-  const stem = path.split('/').pop().replace(/\.[^.]+$/, '');
-  let id = stem.replace(/[^0-9A-Za-z_-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'skin';
-  if (id === 'default') id = 'skin';
-  const ids = new Set(skins.map(skin => skin.id));
-  const base = id;
-  let n = 2;
-  while (ids.has(id)) id = `${base}-${n++}`;
-  await saveNow({disco: {skins: [...skins, {id, path, scale: 1}]}}, '角色皮肤已新增');
-  renderDiscoSkins();
-};
-$('#discoSkinList').onclick = async e => {
-  const index = e.target.dataset?.skinDelete;
-  if (index === undefined) return;
-  const skins = discoSkins();
-  if (!skins[Number(index)] || skins[Number(index)].id === 'default') return;
-  skins.splice(Number(index), 1);
-  await saveNow({disco: {skins}}, '角色皮肤已删除');
-  renderDiscoSkins();
-};
-$('#discoSkinRefresh').onclick = () => loadDiscoSkinFiles();
 
 // ---------- 模型列表 ----------
 $$('[data-listmodels]').forEach(b => b.onclick = async () => {
@@ -2046,7 +1413,7 @@ async function saveAuto() {
 $('#apRefresh').onclick = loadPlaylists;
 
 api('/api/ai/cli/presets').then(r => { CLI_PRESETS = r; fillForm(); });
-loadConfig().then(() => { loadWeights(); loadDevices(); loadL2d(); loadDiscoSkinFiles(); loadDiscoNpcs(); loadPlaylists(); loadGames(); api('/api/songs/state').then(renderSongs); });
+loadConfig().then(() => { loadWeights(); loadDevices(); loadL2d(); loadPlaylists(); loadGames(); api('/api/songs/state').then(renderSongs); });
 connectWs();
 </script>
 </body>

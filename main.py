@@ -480,6 +480,18 @@ def build_web(app: App):
     async def live2d_page(_):
         return page("live2d.html")
 
+    @routes.get("/disco-console")
+    async def disco_console_page(_):
+        return page("disco-console.html")
+
+    @routes.get("/disco-console.js")
+    async def disco_console_script(_):
+        return page("disco-console.js")
+
+    @routes.get("/disco-console.css")
+    async def disco_console_style(_):
+        return page("disco-console.css")
+
     @routes.get("/disco")
     async def disco_page(_):
         path = os.path.join(config.WEB_DIR, "disco", "index.html")

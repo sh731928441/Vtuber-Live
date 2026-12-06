@@ -1,0 +1,89 @@
+.disco-console-body {
+  min-width: 0;
+}
+
+.disco-console-main {
+  height: 100%;
+  overflow: auto;
+  padding: 24px 30px 44px;
+}
+
+.disco-console-main::-webkit-scrollbar {
+  width: 10px;
+}
+
+.disco-console-main::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+}
+
+.disco-console-main::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.disco-skin-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.disco-skin-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.disco-skin-thumb {
+  width: 54px;
+  height: 72px;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  padding: 4px;
+}
+
+.disco-skin-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 180px;
+}
+
+.disco-skin-info b {
+  font-size: 13px;
+}
+
+.disco-skin-info code {
+  word-break: break-all;
+}
+
+.disco-scene-item {
+  padding: 12px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.disco-scene-item-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.disco-scene-item-head b {
+  font-size: 13px;
+  color: #fff;
+}
+
+@media (max-width: 980px) {
+  .disco-console-main {
+    padding: 18px;
+  }
+}

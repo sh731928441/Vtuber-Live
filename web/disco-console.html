@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Vtuber-Live Disco 舞台控制台">
+  <link rel="stylesheet" href="/index.css">
+  <link rel="stylesheet" href="/disco-console.css">
+  <title>Disco 舞台</title>
+</head>
+<body class="disco-console-body">
+<main class="disco-console-main">
+  <h2>Disco 舞台</h2>
+  <div class="card">
+    <div class="row">
+      <span class="btn p" id="discoPower">启动</span>
+      <span class="hint" id="discoServiceState">Disco 服务已暂停</span>
+      <span class="hint" id="discoConnectionState">实时连接中…</span>
+      <label class="c"><input type="checkbox" data-k="disco.debug">显示调试信息与操作提示</label>
+      <span style="flex:1"></span>
+      <span class="btn b" id="discoOpen">打开 Disco 画面</span>
+    </div>
+    <p>在 OBS / 直播姬中添加 1920×1080 的 <b>浏览器源</b>，网址填：</p>
+    <div class="row"><input id="discoUrl" readonly><span class="btn" data-copy="#discoUrl">复制</span></div>
+    <p class="hint">启动后才会创建后端清理任务和浏览器渲染场景；暂停后停止 Disco 动画循环与角色更新，不影响 AI、语音和 Live2D。默认镜头居中并缓慢左右巡游，鼠标拖拽、滚轮缩放后，停止操作 8 秒会继续自动运镜。</p>
+  </div>
+  <div class="card">
+    <h3>角色与舞池</h3>
+    <div class="row">
+      <label class="f">同屏角色上限<input type="number" min="1" max="1000" data-k="disco.max_characters"></label>
+      <label class="f">无互动销毁分钟<input type="number" min="0" step="1" data-k="disco.character_ttl_minutes"></label>
+      <label class="f">气泡最大字数<input type="number" min="1" max="200" data-k="disco.bubble_max_chars"></label>
+      <label class="f">默认移动距离<input type="number" min="1" data-k="disco.move_step"></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="c"><input type="checkbox" data-k="disco.random_move_enabled">自动随机移动</label>
+      <label class="f">最短间隔（秒）<input type="number" min="0.1" step="1" data-k="disco.random_move_min_seconds"></label>
+      <label class="f">最长间隔（秒）<input type="number" min="0.1" step="1" data-k="disco.random_move_max_seconds"></label>
+    </div>
+    <p class="hint">自动随机移动默认开启，默认间隔 30–90 秒，每个角色独立计时；Disco 服务仍需单独启动。自动移动不会刷新角色的互动时间，也不会延长真实角色因无互动而销毁的时间。</p>
+    <div class="row" style="margin-top:10px">
+      <span class="btn b" id="discoNpcAdd">+ 添加 NPC</span>
+      <span class="btn r" id="discoNpcDelete">删除最后一个 NPC</span>
+      <span class="hint" id="discoNpcHint">当前没有手动 NPC</span>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="f">目标 UID<input id="discoDanmakuUid" placeholder="用户 UID 或 npc:runtime:1"></label>
+      <label class="f">模拟弹幕<input id="discoDanmakuText" placeholder="普通文本或 /disco 移动 左 20 上30"></label>
+      <span class="btn b" id="discoDanmakuSend" style="margin-top:18px">发送模拟弹幕</span>
+    </div>
+    <p class="hint">手动 NPC 名称按 npc1、npc2 递增；真实用户与 NPC 同名也使用不同内部身份。模拟弹幕只作用于目标 UID，支持普通文本、移动、切换角色和销毁角色；DJ 台镜头等全局指令请使用镜头控件。该入口不会进入 AI、TTS 或真实直播事件处理。</p>
+    <h3 style="margin-top:16px">统一舞区</h3>
+    <div class="row">
+      <label class="f">舞区最小 X<input type="number" data-k="disco.dance_floor.x.0"></label>
+      <label class="f">舞区最大 X<input type="number" data-k="disco.dance_floor.x.1"></label>
+      <label class="f">后侧最小 Y<input type="number" data-k="disco.dance_floor.y.0"></label>
+      <label class="f">前侧最大 Y<input type="number" data-k="disco.dance_floor.y.1"></label>
+    </div>
+    <div class="row">
+      <label class="f">后侧缩放<input type="number" min="0.01" step="0.01" data-k="disco.dance_floor.scale.0"></label>
+      <label class="f">前侧缩放<input type="number" min="0.01" step="0.01" data-k="disco.dance_floor.scale.1"></label>
+      <label class="f">后侧亮度<input type="number" min="0" max="1" step="0.01" data-k="disco.dance_floor.brightness.0"></label>
+      <label class="f">前侧亮度<input type="number" min="0" max="1" step="0.01" data-k="disco.dance_floor.brightness.1"></label>
+    </div>
+    <p class="hint">坐标是角色脚底位置。统一舞区支持前后穿梭，越靠前角色越大越亮；范围缩小时超界角色会立即夹回舞区。移动支持上下左右和斜向，例如 <code>/disco 移动 左 20 上30</code>、<code>/disco 移动 下 30 右 10</code>；上会减小 Y，下会增大 Y。</p>
+  </div>
+  <div class="card">
+    <h3>分层资源</h3>
+    <div id="discoFixedResources"></div>
+    <h3 style="margin-top:18px">动态物品</h3>
+    <div class="row">
+      <label class="f">新增物品路径<input id="discoItemPath" placeholder="assets/scene/speaker.png"></label>
+      <span class="btn b" id="discoItemAdd" style="margin-top:18px">+ 新增物品</span>
+    </div>
+    <div id="discoItems"></div>
+    <h3 style="margin-top:18px">角色皮肤</h3>
+    <div id="discoSkinList"></div>
+    <div class="row" style="margin-top:10px">
+      <label class="f">新增皮肤<select id="discoSkinPick"></select></label>
+      <span class="btn b" id="discoSkinAdd" style="margin-top:18px">+ 新增皮肤</span>
+      <span class="btn" id="discoSkinRefresh" style="margin-top:18px">刷新资源列表</span>
+    </div>
+    <p class="hint">动态物品始终位于观众后方；列表顶部为最高物品层级，可使用上移、下移调整。舞区角色位于 DJ 台和动态物品前方，DJ 台仍在前景柔光下方。</p>
+    <p class="hint">路径相对于本机服务，例如 <code>assets/scene/speaker.png</code> 会规范为 <code>/disco/assets/scene/speaker.png</code>。图片需放入 <code>disco-src/public/assets/</code> 并重新构建。</p>
+    <p class="hint">默认皮肤固定使用 <code>/disco/assets/role/default.png</code>，不能从列表删除；需要更换时直接替换该文件。其他角色图片放在 <code>disco-src/public/assets/role/</code>，构建后可在这里新增。</p>
+  </div>
+  <div class="card">
+    <h3>柔光</h3>
+    <div class="row">
+      <label class="f">顶部 Y<input type="number" step="1" data-k="disco.lights.top_y"></label>
+      <label class="f">光源数量 <b data-show="disco.lights.count"></b><input type="range" min="3" max="10" step="1" data-k="disco.lights.count"></label>
+      <label class="f">光束长度<input type="number" min="400" max="1600" step="10" data-k="disco.lights.beam_length"></label>
+      <label class="f">基础亮度 <b data-show="disco.lights.base_alpha"></b><input type="range" min="0.1" max="0.7" step="0.01" data-k="disco.lights.base_alpha"></label>
+      <label class="f">呼吸幅度 <b data-show="disco.lights.breath"></b><input type="range" min="0" max="0.3" step="0.01" data-k="disco.lights.breath"></label>
+      <label class="f">旋转角度 <b data-show="disco.lights.sway_angle"></b><input type="range" min="0" max="90" step="1" data-k="disco.lights.sway_angle"></label>
+      <label class="f">观众区柔光 <b data-show="disco.lights.front_alpha"></b><input type="range" min="0" max="0.3" step="0.01" data-k="disco.lights.front_alpha"></label>
+    </div>
+    <div class="row">
+      <label class="c"><input type="checkbox" data-k="disco.lights.sway_enabled">左右摇摆</label>
+      <label class="f">摇摆速度 <b data-show="disco.lights.sway_speed"></b><input type="range" min="0.2" max="5" step="0.1" data-k="disco.lights.sway_speed"></label>
+      <label class="c"><input type="checkbox" data-k="disco.lights.random_colors">循环变色</label>
+      <label class="f">每段渐变秒数 <b data-show="disco.lights.color_interval_seconds"></b><input type="range" min="0.5" max="5" step="0.5" data-k="disco.lights.color_interval_seconds"></label>
+    </div>
+    <div class="row">
+      <label class="f">颜色（每行一个）<textarea data-k="disco.lights.colors" data-list="1" style="min-height:84px"></textarea></label>
+    </div>
+  </div>
+  <div class="card">
+    <h3>镜头</h3>
+    <div class="row">
+      <label class="c"><input type="checkbox" data-k="disco.camera.free_pan_enabled">开启自由运镜</label>
+      <span style="flex:1"></span>
+    </div>
+    <div class="row">
+      <label class="f">自由运镜单程秒数<input type="number" min="5" step="1" data-k="disco.camera.free_pan_seconds"></label>
+      <label class="f">手动后恢复秒数<input type="number" min="1" step="1" data-k="disco.camera.manual_resume_seconds"></label>
+      <label class="f">礼物镜头合并毫秒<input type="number" min="0" step="500" data-k="disco.camera.gift_coalesce_ms"></label>
+      <label class="f">礼物最低价值<input type="number" min="0" step="0.1" data-k="disco.camera.gift_min_value"></label>
+    </div>
+    <div class="row">
+      <label class="f">角色特写缩放<input type="number" min="1" max="2" step="0.05" data-k="disco.camera.character_shot.zoom"></label>
+      <label class="f">角色特写停留毫秒<input type="number" min="500" step="500" data-k="disco.camera.character_shot.hold_ms"></label>
+      <label class="f">DJ 镜头缩放<input type="number" min="1" max="2" step="0.05" data-k="disco.camera.dj_shot.zoom"></label>
+      <label class="f">DJ 镜头停留毫秒<input type="number" min="500" step="500" data-k="disco.camera.dj_shot.hold_ms"></label>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script src="/disco-console.js" defer></script>
+</body>
+</html>
